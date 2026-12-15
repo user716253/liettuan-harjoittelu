@@ -6,10 +6,13 @@ Suomenkielinen liettuan kielen harjoittelusovellus aloittelijalle. Sovellus toim
 
 - 25 yksikköä, 75 oppituntia ja 453 lausetta
 - Oppimispolku, kielioppioppaat ja "Miksi näin?" -selitykset
-- Tänään kerrattavat -älykertaus ja Vaikeat sanat
-- Sanakirjahaku, tarinat ja arkielämän tilannepaketit
-- Käytännön kuuntelu, äännetreeni ja valinnaiset puhetehtävät
-- Mestaruusmitalit, tarkistuspisteet, XP ja putki
+- Päivän haaste, päivän tehtävät, päivän sana ja kausioppitunti
+- 10 tarinaa, 5 roolileikkiä ja 3 kuuntelukeskustelua
+- Tänään kerrattavat -älykertaus, Vaikeat sanat ja virhetyyppien tilasto
+- Sanakirjahaku, oma sanasto, suosikit ja CSV-lataus
+- Arkielämän tilannepaketit, käytännön kuuntelu ja äännetreeni
+- Mestaruusmitalit, tarkistuspisteet, saavutukset, XP-kauppa, tasot ja liiga
+- Todistukset suoritetuista yksiköistä
 - Kesken jääneen harjoituksen jatkaminen
 
 ## Etenemisen tallennus
