@@ -6,7 +6,7 @@ Suomenkielinen liettuan kielen harjoittelusovellus aloittelijalle. Sovellus toim
 
 Lataa uusin APK [Releases-sivulta](https://github.com/user716253/liettuan-harjoittelu/releases) ja asenna se Android-puhelimeen. Android kysyy ensimmäisellä kerralla lupaa asentaa sovellus selaimesta tai tiedostonhallinnasta.
 
-APK sisältää koko sovelluksen ja toimii myös offline. Sovellus tarkistaa käynnistyessään GitHubista, onko uusi versio julkaistu, ja tarjoaa päivityksen yhdellä napautuksella (Android vahvistaa asennuksen vielä erikseen). Eteneminen säilyy päivityksessä. Ääni käyttää puhelimen omaa puhesynteesiä ja ääntämistehtävät puhelimen puheentunnistusta (mikrofonilupa kysytään tarvittaessa). Eteneminen tallentuu sovellukseen puhelimessa.
+APK sisältää koko sovelluksen ja toimii myös offline. Ääni käyttää puhelimen omaa puhesynteesiä ja ääntämistehtävät puhelimen puheentunnistusta (mikrofonilupa kysytään tarvittaessa). Eteneminen tallentuu sovellukseen puhelimessa.
 
 APK:n voi rakentaa itse komennolla `./android/build-apk.sh` (vaatii JDK:n ja Android SDK:n). Ilman omaa allekirjoitusavainta käytetään debug-avainta.
 
