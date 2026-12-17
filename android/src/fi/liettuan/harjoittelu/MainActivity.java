@@ -120,7 +120,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
-        webView.postDelayed(this::checkForUpdates, 4000);
+        webView.postDelayed(() -> checkForUpdates(false), 4000);
     }
 
     private void js(String code) {
@@ -161,6 +161,14 @@ public class MainActivity extends Activity {
                 requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 2);
             }
             ReminderReceiver.schedule(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void checkForUpdatesManual() {
+            runOnUiThread(() -> {
+                Toast.makeText(MainActivity.this, "Tarkistetaan päivityksiä…", Toast.LENGTH_SHORT).show();
+                checkForUpdates(true);
+            });
         }
 
         @JavascriptInterface
@@ -275,10 +283,10 @@ public class MainActivity extends Activity {
 
     // --- Sovelluksen sisäinen päivitystarkistus (GitHub Releases) ---
 
-    private void checkForUpdates() {
+    private void checkForUpdates(boolean manual) {
         SharedPreferences updatePrefs = getSharedPreferences("updates", MODE_PRIVATE);
         long lastCheck = updatePrefs.getLong("lastCheck", 0);
-        if (System.currentTimeMillis() - lastCheck < 24L * 60 * 60 * 1000) return;
+        if (!manual && System.currentTimeMillis() - lastCheck < 24L * 60 * 60 * 1000) return;
         updatePrefs.edit().putLong("lastCheck", System.currentTimeMillis()).apply();
         new Thread(() -> {
             try {
@@ -297,7 +305,12 @@ public class MainActivity extends Activity {
                 String tag = release.optString("tag_name", "");
                 String latest = tag.startsWith("v") ? tag.substring(1) : tag;
                 String current = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
-                if (!isNewer(latest, current)) return;
+                if (!isNewer(latest, current)) {
+                    if (manual) runOnUiThread(() -> Toast.makeText(this,
+                            "Sovellus on ajan tasalla (versio " + current + ").",
+                            Toast.LENGTH_LONG).show());
+                    return;
+                }
                 SharedPreferences prefs = getSharedPreferences("updates", MODE_PRIVATE);
                 if (tag.equals(prefs.getString("skipped", ""))) return;
                 String apkUrl = null;
@@ -325,6 +338,9 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> showUpdateDialog(latest, message, downloadUrl, prefs, tag));
             } catch (Exception ignored) {
                 // Ei verkkoyhteyttä tai tarkistus epäonnistui: sovellus toimii normaalisti.
+                if (manual) runOnUiThread(() -> Toast.makeText(this,
+                        "Päivitystarkistus epäonnistui. Tarkista verkkoyhteys.",
+                        Toast.LENGTH_LONG).show());
             }
         }).start();
     }
@@ -408,44 +424,57 @@ public class MainActivity extends Activity {
 
     private void downloadAndInstall(String url, String version) {
         if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
-            Toast.makeText(this, "Salli ensin asennus tästä sovelluksesta, avaa sitten sovellus uudelleen.",
+            Toast.makeText(this, "Salli ensin asennus tästä sovelluksesta ja paina sitten Päivitä uudelleen.",
                     Toast.LENGTH_LONG).show();
             startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                     Uri.parse("package:" + getPackageName())));
             return;
         }
-        DownloadManager manager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
-        DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
-        request.setTitle("Liettuan harjoittelu " + version);
-        request.setMimeType("application/vnd.android.package-archive");
-        request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-        request.setDestinationInExternalFilesDir(this, null, "liettuan-harjoittelu-" + version + ".apk");
-        long downloadId = manager.enqueue(request);
-        Toast.makeText(this, "Ladataan päivitystä…", Toast.LENGTH_SHORT).show();
-        BroadcastReceiver receiver = new BroadcastReceiver() {
-            @Override
-            public void onReceive(Context context, Intent intent) {
-                long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
-                if (id != downloadId) return;
-                unregisterReceiver(this);
-                Uri uri = manager.getUriForDownloadedFile(downloadId);
-                if (uri == null) {
-                    Toast.makeText(MainActivity.this, "Lataus epäonnistui. Yritä myöhemmin uudelleen.",
-                            Toast.LENGTH_LONG).show();
-                    return;
+        Toast.makeText(this, "Ladataan päivitystä " + version + "…", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            try {
+                java.io.File out = new java.io.File(getCacheDir(), "paivitys.apk");
+                String current = url;
+                for (int redirects = 0; redirects < 6; redirects++) {
+                    HttpURLConnection conn = (HttpURLConnection) new URL(current).openConnection();
+                    conn.setInstanceFollowRedirects(false);
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(60000);
+                    int code = conn.getResponseCode();
+                    if (code >= 300 && code < 400) {
+                        current = conn.getHeaderField("Location");
+                        if (current == null) throw new java.io.IOException("Uudelleenohjaus puuttuu");
+                        continue;
+                    }
+                    if (code != 200) throw new java.io.IOException("HTTP " + code);
+                    try (java.io.InputStream in = conn.getInputStream();
+                         java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
+                        byte[] buffer = new byte[8192];
+                        int read;
+                        while ((read = in.read(buffer)) != -1) fos.write(buffer, 0, read);
+                    }
+                    break;
                 }
-                Intent install = new Intent(Intent.ACTION_VIEW);
-                install.setDataAndType(uri, "application/vnd.android.package-archive");
-                install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(install);
+                if (out.length() < 100000) throw new java.io.IOException("Tiedosto liian pieni");
+                runOnUiThread(() -> {
+                    Uri uri = Uri.parse("content://" + getPackageName() + ".files/paivitys.apk");
+                    Intent install = new Intent(Intent.ACTION_VIEW);
+                    install.setDataAndType(uri, "application/vnd.android.package-archive");
+                    install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    try {
+                        startActivity(install);
+                    } catch (Exception e) {
+                        Toast.makeText(this, "Asennusta ei voitu avata: " + e.getMessage(),
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this,
+                        "Päivityksen lataus epäonnistui: " + e.getMessage(),
+                        Toast.LENGTH_LONG).show());
             }
-        };
-        if (Build.VERSION.SDK_INT >= 33) {
-            registerReceiver(receiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),
-                    Context.RECEIVER_EXPORTED);
-        } else {
-            registerReceiver(receiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
-        }
+        }).start();
     }
 
     @Override
