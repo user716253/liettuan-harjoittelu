@@ -65,6 +65,7 @@ public class MainActivity extends Activity {
         });
 
         webView = new WebView(this);
+        webView.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null);
         webView.setBackgroundColor(Color.rgb(20, 83, 45));
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -107,7 +108,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
-        checkForUpdates();
+        webView.postDelayed(this::checkForUpdates, 4000);
     }
 
     private void js(String code) {
