@@ -29,7 +29,7 @@ Liettua on suomalaiselle yllättävän lähellä: eurot, kahvilat ja arkiset til
 
 | | |
 |---|---|
-| 🛤️ **Oppimispolku** | 25 yksikköä, 100 oppituntia ja 634 ilmausta alkeista arjen keskusteluihin |
+| 🛤️ **Oppimispolku** | 30 yksikköä, 300 oppituntia ja 1 468 ilmausta alkeista arjen keskusteluihin |
 | 📝 **Yksikkökokeet** | Jokaisen yksikön lopussa koe arvosanalla 5–10 |
 | 🎧 **Kuuntelu ja puhuminen** | Ääntämistehtävät puhelimen puheentunnistuksella, ohitus ilman rangaistusta |
 | 📖 **Tarinat ja roolileikit** | Pieniä dialogeja ja tilanteita, joissa valitset mitä sanot |
