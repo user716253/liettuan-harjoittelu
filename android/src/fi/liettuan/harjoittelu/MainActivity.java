@@ -70,7 +70,7 @@ public class MainActivity extends Activity {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setDatabaseEnabled(true);
+        settings.setDatabaseEnabled(false);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(false);
         settings.setAllowFileAccessFromFileURLs(false);
@@ -78,7 +78,12 @@ public class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setGeolocationEnabled(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setTextZoom(100);
+        // Saavutettavuus: kunnioita laitteen fonttikokoasetusta kohtuullisissa rajoissa.
+        float fontScale = getResources().getConfiguration().fontScale;
+        settings.setTextZoom(Math.max(85, Math.min(130, Math.round(fontScale * 100))));
+        // Tietosuoja: sovellus ei tarvitse evästeitä eikä välimuistia.
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        android.webkit.CookieManager.getInstance().setAcceptCookie(false);
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
@@ -93,6 +98,13 @@ public class MainActivity extends Activity {
 
             // Vain sovelluksen oma sivu latautuu WebViewissä (JavaScript-silta on
             // käytettävissä vain siellä). Ulkoiset linkit avautuvat selaimeen.
+            @Override
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                // WebView-prosessin kaatuminen ei kaada koko sovellusta.
+                view.loadUrl("file:///android_asset/index.html");
+                return true;
+            }
+
             private boolean handleNavigation(Uri uri) {
                 String url = uri.toString();
                 if (url.startsWith("file:///android_asset/")) return false;
@@ -291,18 +303,75 @@ public class MainActivity extends Activity {
                 final String message = notes.isEmpty()
                         ? "Versio " + latest + " on saatavilla. Etenemisesi säilyy päivityksessä."
                         : notes;
-                runOnUiThread(() -> new AlertDialog.Builder(this)
-                        .setTitle("Uusi versio saatavilla: " + latest)
-                        .setMessage(message)
-                        .setPositiveButton("Päivitä", (d, w) -> downloadAndInstall(downloadUrl, latest))
-                        .setNegativeButton("Myöhemmin", null)
-                        .setNeutralButton("Ohita tämä versio", (d, w) ->
-                                prefs.edit().putString("skipped", tag).apply())
-                        .show());
+                runOnUiThread(() -> showUpdateDialog(latest, message, downloadUrl, prefs, tag));
             } catch (Exception ignored) {
                 // Ei verkkoyhteyttä tai tarkistus epäonnistui: sovellus toimii normaalisti.
             }
         }).start();
+    }
+
+    // Päivitysilmoitus isoilla, koko leveyden painikkeilla, jotta oikea
+    // vaihtoehto on helppo osua.
+    private void showUpdateDialog(String latest, String message, String downloadUrl,
+                                  SharedPreferences prefs, String tag) {
+        float density = getResources().getDisplayMetrics().density;
+        int pad = Math.round(20 * density);
+        android.widget.LinearLayout layout = new android.widget.LinearLayout(this);
+        layout.setOrientation(android.widget.LinearLayout.VERTICAL);
+        layout.setPadding(pad, pad, pad, pad);
+
+        android.widget.TextView title = new android.widget.TextView(this);
+        title.setText("Uusi versio saatavilla: " + latest);
+        title.setTextSize(22);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        layout.addView(title);
+
+        android.widget.TextView body = new android.widget.TextView(this);
+        body.setText(message);
+        body.setTextSize(17);
+        body.setPadding(0, Math.round(12 * density), 0, Math.round(16 * density));
+        layout.addView(body);
+
+        AlertDialog dialog = new AlertDialog.Builder(this).setView(layout).create();
+
+        android.widget.Button update = new android.widget.Button(this);
+        update.setText("Päivitä");
+        update.setTextSize(20);
+        update.setMinHeight(Math.round(68 * density));
+        update.setBackgroundColor(Color.rgb(31, 122, 77));
+        update.setTextColor(Color.WHITE);
+        update.setOnClickListener(v -> {
+            dialog.dismiss();
+            downloadAndInstall(downloadUrl, latest);
+        });
+        layout.addView(update);
+
+        android.widget.Button later = new android.widget.Button(this);
+        later.setText("Myöhemmin");
+        later.setTextSize(19);
+        later.setMinHeight(Math.round(64 * density));
+        later.setOnClickListener(v -> dialog.dismiss());
+        android.widget.LinearLayout.LayoutParams laterParams = new android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+        laterParams.topMargin = Math.round(10 * density);
+        layout.addView(later, laterParams);
+
+        android.widget.Button skip = new android.widget.Button(this);
+        skip.setText("Ohita tämä versio");
+        skip.setTextSize(17);
+        skip.setMinHeight(Math.round(56 * density));
+        skip.setOnClickListener(v -> {
+            prefs.edit().putString("skipped", tag).apply();
+            dialog.dismiss();
+        });
+        android.widget.LinearLayout.LayoutParams skipParams = new android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+        skipParams.topMargin = Math.round(6 * density);
+        layout.addView(skip, skipParams);
+
+        dialog.show();
     }
 
     private boolean isNewer(String latest, String current) {
