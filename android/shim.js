@@ -75,7 +75,6 @@
   window.SpeechRecognition = Recognition;
   window.webkitSpeechRecognition = Recognition;
 })();
-</script>
 
 // Suorituskyky: heikommilla puhelimilla kevennetään tehosteita automaattisesti.
 (function () {
@@ -94,3 +93,4 @@
     (document.head || document.documentElement).appendChild(style);
   } catch (e) { /* tehosteiden kevennys on valinnainen */ }
 })();
+</script>
