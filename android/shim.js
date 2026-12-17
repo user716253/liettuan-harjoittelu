@@ -27,7 +27,7 @@
     speak: function (u) {
       var id = 'u' + (++counter);
       utterances[id] = u;
-      window.AndroidBridge.speak(u.text, u.lang || 'lt-LT', u.rate || 1, id);
+      window.AndroidBridge.speak(u.text, u.lang || 'lt-LT', u.rate || 1, u.pitch || 1, id);
     },
     cancel: function () {
       utterances = {};
