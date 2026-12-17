@@ -131,7 +131,7 @@ public class MainActivity extends Activity {
 
     public class Bridge {
         @JavascriptInterface
-        public void speak(String text, String lang, double rate, String id) {
+        public void speak(String text, String lang, double rate, double pitch, String id) {
             runOnUiThread(() -> {
                 if (tts == null || !ttsReady) {
                     js("window.__ttsDone && window.__ttsDone(" + JSONObject.quote(id) + ")");
@@ -143,6 +143,7 @@ public class MainActivity extends Activity {
                     tts.setLanguage(new Locale("fi", "FI"));
                 }
                 tts.setSpeechRate((float) Math.max(0.3, Math.min(2.0, rate)));
+                tts.setPitch((float) Math.max(0.5, Math.min(2.0, pitch)));
                 Bundle params = new Bundle();
                 tts.speak(text, TextToSpeech.QUEUE_FLUSH, params, id);
             });
