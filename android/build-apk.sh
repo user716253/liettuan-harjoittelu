@@ -36,7 +36,7 @@ PYEOF
 
 # Java-koodi -> dex
 find "$ANDROID_DIR/src" -name '*.java' > "$WORK/sources.txt"
-javac -source 8 -target 8 -classpath "$PLATFORM_JAR" -d "$WORK/classes" @"$WORK/sources.txt"
+javac -encoding UTF-8 -source 8 -target 8 -classpath "$PLATFORM_JAR" -d "$WORK/classes" @"$WORK/sources.txt"
 "$BUILD_TOOLS/d8" --lib "$PLATFORM_JAR" --output "$WORK" $(find "$WORK/classes" -name '*.class')
 
 # Dex APK:n sisään, kohdistus ja allekirjoitus
