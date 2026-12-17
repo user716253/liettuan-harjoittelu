@@ -345,36 +345,112 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    // Päivitysilmoitus isoilla, koko leveyden painikkeilla, jotta oikea
-    // vaihtoehto on helppo osua.
+    // Moderni päivitysilmoitus: tumma pyöristetty kortti, sovelluskuvake,
+    // versionumero tunnisteena, vieritettävät julkaisutiedot ja isot
+    // pyöristetyt painikkeet, jotta oikea vaihtoehto on helppo osua.
     private void showUpdateDialog(String latest, String message, String downloadUrl,
                                   SharedPreferences prefs, String tag) {
         float density = getResources().getDisplayMetrics().density;
-        int pad = Math.round(20 * density);
+        java.util.function.IntFunction<Integer> dp = v -> Math.round(v * density);
+        int pad = dp.apply(24);
+
         android.widget.LinearLayout layout = new android.widget.LinearLayout(this);
         layout.setOrientation(android.widget.LinearLayout.VERTICAL);
-        layout.setPadding(pad, pad, pad, pad);
+        layout.setPadding(pad, pad, pad, dp.apply(18));
+        android.graphics.drawable.GradientDrawable card =
+                new android.graphics.drawable.GradientDrawable();
+        card.setColor(Color.rgb(23, 36, 28));
+        card.setCornerRadius(dp.apply(28));
+        card.setStroke(dp.apply(1), Color.rgb(52, 84, 64));
+        layout.setBackground(card);
 
+        // Kuvake ja versionumero
+        android.widget.LinearLayout header = new android.widget.LinearLayout(this);
+        header.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        header.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        android.widget.ImageView icon = new android.widget.ImageView(this);
+        int iconId = getResources().getIdentifier("ic_launcher", "mipmap", getPackageName());
+        if (iconId != 0) icon.setImageResource(iconId);
+        android.widget.LinearLayout.LayoutParams iconParams =
+                new android.widget.LinearLayout.LayoutParams(dp.apply(56), dp.apply(56));
+        header.addView(icon, iconParams);
+
+        android.widget.LinearLayout headerText = new android.widget.LinearLayout(this);
+        headerText.setOrientation(android.widget.LinearLayout.VERTICAL);
+        android.widget.LinearLayout.LayoutParams headerTextParams =
+                new android.widget.LinearLayout.LayoutParams(
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+        headerTextParams.leftMargin = dp.apply(14);
         android.widget.TextView title = new android.widget.TextView(this);
-        title.setText("Uusi versio saatavilla: " + latest);
-        title.setTextSize(22);
+        title.setText("Uusi versio saatavilla");
+        title.setTextSize(21);
+        title.setTextColor(Color.WHITE);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
-        layout.addView(title);
+        headerText.addView(title);
+        android.widget.TextView version = new android.widget.TextView(this);
+        version.setText("Versio " + latest);
+        version.setTextSize(14);
+        version.setTextColor(Color.rgb(140, 230, 180));
+        version.setTypeface(null, android.graphics.Typeface.BOLD);
+        version.setPadding(dp.apply(10), dp.apply(3), dp.apply(10), dp.apply(3));
+        android.graphics.drawable.GradientDrawable pill =
+                new android.graphics.drawable.GradientDrawable();
+        pill.setColor(Color.rgb(31, 122, 77));
+        pill.setCornerRadius(dp.apply(20));
+        version.setBackground(pill);
+        android.widget.LinearLayout.LayoutParams versionParams =
+                new android.widget.LinearLayout.LayoutParams(
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+        versionParams.topMargin = dp.apply(6);
+        headerText.addView(version, versionParams);
+        header.addView(headerText, headerTextParams);
+        layout.addView(header);
 
+        // Julkaisutiedot vieritettävässä paneelissa
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         android.widget.TextView body = new android.widget.TextView(this);
         body.setText(message);
-        body.setTextSize(17);
-        body.setPadding(0, Math.round(12 * density), 0, Math.round(16 * density));
-        layout.addView(body);
+        body.setTextSize(15);
+        body.setLineSpacing(0, 1.25f);
+        body.setTextColor(Color.rgb(215, 228, 218));
+        body.setPadding(dp.apply(16), dp.apply(14), dp.apply(16), dp.apply(14));
+        android.graphics.drawable.GradientDrawable panel =
+                new android.graphics.drawable.GradientDrawable();
+        panel.setColor(Color.rgb(31, 48, 38));
+        panel.setCornerRadius(dp.apply(18));
+        scroll.setBackground(panel);
+        scroll.addView(body);
+        android.widget.LinearLayout.LayoutParams scrollParams =
+                new android.widget.LinearLayout.LayoutParams(
+                        android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+        scrollParams.topMargin = dp.apply(18);
+        scrollParams.bottomMargin = dp.apply(18);
+        int maxHeight = dp.apply(260);
+        scroll.post(() -> {
+            if (scroll.getHeight() > maxHeight) {
+                scroll.getLayoutParams().height = maxHeight;
+                scroll.requestLayout();
+            }
+        });
+        layout.addView(scroll, scrollParams);
 
         AlertDialog dialog = new AlertDialog.Builder(this).setView(layout).create();
 
         android.widget.Button update = new android.widget.Button(this);
-        update.setText("Päivitä");
-        update.setTextSize(20);
-        update.setMinHeight(Math.round(68 * density));
-        update.setBackgroundColor(Color.rgb(31, 122, 77));
+        update.setText("Päivitä nyt");
+        update.setTextSize(19);
+        update.setTypeface(null, android.graphics.Typeface.BOLD);
+        update.setMinHeight(dp.apply(64));
         update.setTextColor(Color.WHITE);
+        update.setAllCaps(false);
+        android.graphics.drawable.GradientDrawable updateBg =
+                new android.graphics.drawable.GradientDrawable();
+        updateBg.setColor(Color.rgb(34, 160, 90));
+        updateBg.setCornerRadius(dp.apply(18));
+        update.setBackground(updateBg);
         update.setOnClickListener(v -> {
             dialog.dismiss();
             downloadAndInstall(downloadUrl, latest);
@@ -383,30 +459,50 @@ public class MainActivity extends Activity {
 
         android.widget.Button later = new android.widget.Button(this);
         later.setText("Myöhemmin");
-        later.setTextSize(19);
-        later.setMinHeight(Math.round(64 * density));
+        later.setTextSize(17);
+        later.setMinHeight(dp.apply(58));
+        later.setTextColor(Color.rgb(220, 235, 224));
+        later.setAllCaps(false);
+        android.graphics.drawable.GradientDrawable laterBg =
+                new android.graphics.drawable.GradientDrawable();
+        laterBg.setColor(Color.rgb(43, 62, 50));
+        laterBg.setCornerRadius(dp.apply(18));
+        later.setBackground(laterBg);
         later.setOnClickListener(v -> dialog.dismiss());
-        android.widget.LinearLayout.LayoutParams laterParams = new android.widget.LinearLayout.LayoutParams(
-                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
-        laterParams.topMargin = Math.round(10 * density);
+        android.widget.LinearLayout.LayoutParams laterParams =
+                new android.widget.LinearLayout.LayoutParams(
+                        android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+        laterParams.topMargin = dp.apply(10);
         layout.addView(later, laterParams);
 
         android.widget.Button skip = new android.widget.Button(this);
         skip.setText("Ohita tämä versio");
-        skip.setTextSize(17);
-        skip.setMinHeight(Math.round(56 * density));
+        skip.setTextSize(15);
+        skip.setMinHeight(dp.apply(48));
+        skip.setTextColor(Color.rgb(160, 180, 166));
+        skip.setAllCaps(false);
+        skip.setBackgroundColor(Color.TRANSPARENT);
         skip.setOnClickListener(v -> {
             prefs.edit().putString("skipped", tag).apply();
             dialog.dismiss();
         });
-        android.widget.LinearLayout.LayoutParams skipParams = new android.widget.LinearLayout.LayoutParams(
-                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
-        skipParams.topMargin = Math.round(6 * density);
+        android.widget.LinearLayout.LayoutParams skipParams =
+                new android.widget.LinearLayout.LayoutParams(
+                        android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+        skipParams.topMargin = dp.apply(4);
         layout.addView(skip, skipParams);
 
         dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(
+                    new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            android.view.WindowManager.LayoutParams attrs =
+                    dialog.getWindow().getAttributes();
+            attrs.width = (int) (getResources().getDisplayMetrics().widthPixels * 0.92);
+            dialog.getWindow().setAttributes(attrs);
+        }
     }
 
     private boolean isNewer(String latest, String current) {
