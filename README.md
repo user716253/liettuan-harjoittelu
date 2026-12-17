@@ -1,4 +1,4 @@
-# Liettuan harjoittelu
+# Labas! Liettuan harjoittelu
 
 Suomenkielinen liettuan kielen harjoittelusovellus aloittelijalle. Sovellus toimii yhtenä staattisena sivuna (`index.html`) ilman palvelinta tai kirjautumista, esimerkiksi GitHub Pagesissa. Samasta sovelluksesta on myös Android APK.
 
