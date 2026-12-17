@@ -82,9 +82,8 @@
     var nav = window.navigator || {};
     var lowMemory = nav.deviceMemory && nav.deviceMemory <= 2;
     var fewCores = nav.hardwareConcurrency && nav.hardwareConcurrency <= 4;
-    var saveData = nav.connection && nav.connection.saveData;
     var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!(lowMemory || fewCores || saveData || reducedMotion)) return;
+    if (!(lowMemory || fewCores || reducedMotion)) return;
     var style = document.createElement('style');
     style.textContent =
       '*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;' +
