@@ -1,6 +1,15 @@
 package fi.liettuan.harjoittelu;
 
 import android.Manifest;
+import android.app.AlertDialog;
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.provider.Settings;
+import android.widget.Toast;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -22,6 +31,10 @@ import android.webkit.WebViewClient;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.Locale;
 
@@ -65,6 +78,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
+        checkForUpdates();
     }
 
     private void js(String code) {
@@ -197,6 +211,116 @@ public class MainActivity extends Activity {
         }
         js("window.__srResult && window.__srResult(" + array.toString() + "," + isFinal + ")");
         if (isFinal) js("window.__srEnd && window.__srEnd()");
+    }
+
+    // --- Sovelluksen sisäinen päivitystarkistus (GitHub Releases) ---
+
+    private void checkForUpdates() {
+        new Thread(() -> {
+            try {
+                HttpURLConnection conn = (HttpURLConnection) new URL(
+                        "https://api.github.com/repos/user716253/liettuan-harjoittelu/releases/latest").openConnection();
+                conn.setRequestProperty("Accept", "application/vnd.github+json");
+                conn.setConnectTimeout(8000);
+                conn.setReadTimeout(8000);
+                if (conn.getResponseCode() != 200) return;
+                StringBuilder sb = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) sb.append(line);
+                }
+                JSONObject release = new JSONObject(sb.toString());
+                String tag = release.optString("tag_name", "");
+                String latest = tag.startsWith("v") ? tag.substring(1) : tag;
+                String current = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+                if (!isNewer(latest, current)) return;
+                SharedPreferences prefs = getSharedPreferences("updates", MODE_PRIVATE);
+                if (tag.equals(prefs.getString("skipped", ""))) return;
+                String apkUrl = null;
+                JSONArray assets = release.optJSONArray("assets");
+                if (assets != null) {
+                    for (int i = 0; i < assets.length(); i++) {
+                        JSONObject asset = assets.getJSONObject(i);
+                        if (asset.optString("name", "").endsWith(".apk")) {
+                            apkUrl = asset.optString("browser_download_url", null);
+                            break;
+                        }
+                    }
+                }
+                if (apkUrl == null) return;
+                String notes = release.optString("body", "");
+                if (notes.length() > 600) notes = notes.substring(0, 600) + "…";
+                final String downloadUrl = apkUrl;
+                final String message = notes.isEmpty()
+                        ? "Versio " + latest + " on saatavilla. Etenemisesi säilyy päivityksessä."
+                        : notes;
+                runOnUiThread(() -> new AlertDialog.Builder(this)
+                        .setTitle("Uusi versio saatavilla: " + latest)
+                        .setMessage(message)
+                        .setPositiveButton("Päivitä", (d, w) -> downloadAndInstall(downloadUrl, latest))
+                        .setNegativeButton("Myöhemmin", null)
+                        .setNeutralButton("Ohita tämä versio", (d, w) ->
+                                prefs.edit().putString("skipped", tag).apply())
+                        .show());
+            } catch (Exception ignored) {
+                // Ei verkkoyhteyttä tai tarkistus epäonnistui: sovellus toimii normaalisti.
+            }
+        }).start();
+    }
+
+    private boolean isNewer(String latest, String current) {
+        try {
+            String[] a = latest.split("\\.");
+            String[] b = current.split("\\.");
+            for (int i = 0; i < Math.max(a.length, b.length); i++) {
+                int x = i < a.length ? Integer.parseInt(a[i].replaceAll("[^0-9]", "")) : 0;
+                int y = i < b.length ? Integer.parseInt(b[i].replaceAll("[^0-9]", "")) : 0;
+                if (x != y) return x > y;
+            }
+        } catch (Exception ignored) { }
+        return false;
+    }
+
+    private void downloadAndInstall(String url, String version) {
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            Toast.makeText(this, "Salli ensin asennus tästä sovelluksesta, avaa sitten sovellus uudelleen.",
+                    Toast.LENGTH_LONG).show();
+            startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + getPackageName())));
+            return;
+        }
+        DownloadManager manager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+        DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+        request.setTitle("Liettuan harjoittelu " + version);
+        request.setMimeType("application/vnd.android.package-archive");
+        request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+        request.setDestinationInExternalFilesDir(this, null, "liettuan-harjoittelu-" + version + ".apk");
+        long downloadId = manager.enqueue(request);
+        Toast.makeText(this, "Ladataan päivitystä…", Toast.LENGTH_SHORT).show();
+        BroadcastReceiver receiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+                if (id != downloadId) return;
+                unregisterReceiver(this);
+                Uri uri = manager.getUriForDownloadedFile(downloadId);
+                if (uri == null) {
+                    Toast.makeText(MainActivity.this, "Lataus epäonnistui. Yritä myöhemmin uudelleen.",
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
+                Intent install = new Intent(Intent.ACTION_VIEW);
+                install.setDataAndType(uri, "application/vnd.android.package-archive");
+                install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(install);
+            }
+        };
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(receiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),
+                    Context.RECEIVER_EXPORTED);
+        } else {
+            registerReceiver(receiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+        }
     }
 
     @Override
