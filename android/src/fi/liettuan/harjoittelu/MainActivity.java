@@ -225,8 +225,9 @@ public class MainActivity extends Activity {
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fi-FI".equals(lang) ? "fi-FI" : "lt-LT");
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-        // Tietosuoja: puheentunnistus mieluiten laitteessa, ei pilvessä.
-        intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+        // Leevin valinta 17.12.2026: pilvitunnistus ensisijaisesti tarkkuuden
+        // vuoksi, offline varalla. Palvelu valitsee tavan itse; ilman verkkoa
+        // tai pilvimallia se käyttää laitteen offline-mallia, jos sellainen on.
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
         try {
             recognizer.startListening(intent);
