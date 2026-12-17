@@ -71,9 +71,38 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setAllowFileAccess(true);
+        settings.setAllowContentAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setGeolocationEnabled(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setTextZoom(100);
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                return handleNavigation(request.getUrl());
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleNavigation(Uri.parse(url));
+            }
+
+            // Vain sovelluksen oma sivu latautuu WebViewissä (JavaScript-silta on
+            // käytettävissä vain siellä). Ulkoiset linkit avautuvat selaimeen.
+            private boolean handleNavigation(Uri uri) {
+                String url = uri.toString();
+                if (url.startsWith("file:///android_asset/")) return false;
+                if ("https".equals(uri.getScheme()) || "http".equals(uri.getScheme())) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    } catch (Exception ignored) { }
+                }
+                return true;
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient());
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
         setContentView(webView);
@@ -248,6 +277,10 @@ public class MainActivity extends Activity {
                     }
                 }
                 if (apkUrl == null) return;
+                Uri apkUri = Uri.parse(apkUrl);
+                String host = apkUri.getHost();
+                if (!"https".equals(apkUri.getScheme()) || host == null
+                        || !(host.equals("github.com") || host.endsWith(".githubusercontent.com"))) return;
                 String notes = release.optString("body", "");
                 if (notes.length() > 600) notes = notes.substring(0, 600) + "…";
                 final String downloadUrl = apkUrl;
