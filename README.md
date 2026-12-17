@@ -59,20 +59,6 @@ Avaa [user716253.github.io/liettuan-harjoittelu](https://user716253.github.io/li
 - Voit siirtää etenemisen toiselle laitteelle siirtokoodilla tai tiedostolla sovelluksen asetuksista
 - Puhumistehtävissä käytetään puhelimen omaa puheentunnistusta; mikrofoni kysytään vain tarvittaessa
 
-## Usein kysyttyä
-
-**Onko sovellus ilmainen?**
-Kyllä, kokonaan. Ei mainoksia eikä maksullisia ominaisuuksia.
-
-**Tarvitsenko aiempaa osaamista?**
-Et. Sovellus alkaa tervehdyksistä ja etenee rauhassa. Tasotesti auttaa, jos osaat jo jotain.
-
-**Voinko harjoitella ilman ääntä?**
-Kyllä. Kuuntelu- ja puhumistehtävät voi ohittaa ilman rangaistusta.
-
-**Mitä jos vaihdan puhelinta?**
-Siirrä eteneminen siirtokoodilla asetuksista uuteen laitteeseen.
-
 ---
 
 <div align="center">
