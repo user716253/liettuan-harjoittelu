@@ -1,35 +1,84 @@
+<div align="center">
+
+<img src="assets/banner.png" alt="Labas! Liettuan harjoittelu" width="100%">
+
 # Labas! Liettuan harjoittelu
 
-Suomenkielinen liettuan kielen harjoittelusovellus aloittelijalle. Sovellus toimii yhtenä staattisena sivuna (`index.html`) ilman palvelinta tai kirjautumista, esimerkiksi GitHub Pagesissa. Samasta sovelluksesta on myös Android APK.
+**Opi liettuaa suomeksi — lyhyillä, hauskoilla tehtävillä joka päivä.**
 
-## Android APK
+Ilmainen kielisovellus aloittelijalle. Ei tiliä, ei mainoksia, ei sydämiä.
+Haikara kannustaa, sinä opit.
 
-Lataa uusin APK [Releases-sivulta](https://github.com/user716253/liettuan-harjoittelu/releases) ja asenna se Android-puhelimeen. Android kysyy ensimmäisellä kerralla lupaa asentaa sovellus selaimesta tai tiedostonhallinnasta.
+### 📱 [Lataa Android-sovellus](https://github.com/user716253/liettuan-harjoittelu/releases/latest) &nbsp;·&nbsp; 🌐 [Kokeile selaimessa](https://user716253.github.io/liettuan-harjoittelu/)
 
-APK sisältää koko sovelluksen ja toimii myös offline. Ääni käyttää puhelimen omaa puhesynteesiä ja ääntämistehtävät puhelimen puheentunnistusta (mikrofonilupa kysytään tarvittaessa). Eteneminen tallentuu sovellukseen puhelimessa.
+</div>
 
-APK:n voi rakentaa itse komennolla `./android/build-apk.sh` (vaatii JDK:n ja Android SDK:n). Ilman omaa allekirjoitusavainta käytetään debug-avainta.
+---
 
-## Ominaisuudet
+## Miksi Labas!?
 
-- 25 yksikköä, 100 oppituntia ja 603 ilmausta
-- Oppimispolku, kielioppioppaat ja "Miksi näin?" -selitykset
-- Yksikkökoe jokaisen yksikön lopussa arvosanoineen
-- Päivän haaste, päivän tehtävät, päivän sana ja kausioppitunti
-- Tarinat, roolileikit ja kuuntelukeskustelut
-- Tänään kerrattavat -älykertaus, Vaikeat sanat, Erota samankaltaiset, Täydennä lause ja Tasapainoinen harjoitus
-- Osaamiskartta ja perusteltu seuraavan harjoituksen suositus
-- Sanakirjahaku, oma sanasto, suosikit ja CSV-lataus
-- Arkielämän tilannepaketit, käytännön kuuntelu ja äännetreeni
-- Kuuntelu- ja puhumistehtävien ohitus ilman rangaistusta
-- Mestaruusmitalit, saavutukset, XP-kauppa, tasot ja liiga
-- Todistukset suoritetuista yksiköistä
-- Kesken jääneen harjoituksen jatkaminen
+Liettua on suomalaiselle yllättävän lähellä: eurot, kahvilat ja arkiset tilanteet ovat tuttuja, vain sanat ovat uusia. Labas! opettaa juuri ne ilmaukset, joita tarvitset matkalla, kaupassa, ravintolassa ja ihmisten kanssa — suomeksi selitettynä, ilman kielioppijargonia.
 
-## Etenemisen tallennus
+- 🕐 **Vain muutama minuutti päivässä** — yksi lyhyt oppitunti riittää pitämään putken elossa
+- ❤️ **Ei sydämiä eikä epäonnistumista** — väärä vastaus palaa kertaukseen, ei rankaise
+- 🇫🇮 **Kaikki suomeksi** — tehtävät, selitykset ja "Miksi näin?" -vinkit
+- 🔒 **Yksityinen** — eteneminen pysyy omalla laitteellasi, ei tiliä eikä seurantaa
+- 📴 **Toimii offline** — Android-sovellus kulkee mukana ilman nettiäkin
 
-Eteneminen tallentuu käyttäjän omaan laitteeseen (`localStorage`), joten se säilyy samalla laitteella ja selaimella tai APK:ssa. Asetuksista etenemisen voi viedä ja tuoda tiedostona tai siirtokoodina toiselle laitteelle.
+## Mitä sovelluksessa on?
 
-## Käyttö selaimessa
+| | |
+|---|---|
+| 🛤️ **Oppimispolku** | 25 yksikköä, 100 oppituntia ja 634 ilmausta alkeista arjen keskusteluihin |
+| 📝 **Yksikkökokeet** | Jokaisen yksikön lopussa koe arvosanalla 5–10 |
+| 🎧 **Kuuntelu ja puhuminen** | Ääntämistehtävät puhelimen puheentunnistuksella, ohitus ilman rangaistusta |
+| 📖 **Tarinat ja roolileikit** | Pieniä dialogeja ja tilanteita, joissa valitset mitä sanot |
+| 🔁 **Älykäs kertaus** | Tänään kerrattavat, Vaikeat sanat ja muistikortit pitävät opitun mielessä |
+| 📚 **Sanakirja** | Hae mitä tahansa ilmausta, tallenna suosikit ja omat ilmaukset |
+| 🪙 **Kolikot ja asukauppa** | Harjoittelusta saa kolikoita, joilla haikaralle ostetaan asuja |
+| 🏆 **Saavutukset ja todistukset** | Mitalit, tasot, putket ja todistus jokaisesta suoritetusta yksiköstä |
+| 🌙 **Tumma tila** | Seuraa puhelimen asetusta, silmäystävällinen illalla |
 
-Avaa julkaistu sivu selaimessa tai avaa `index.html` paikallisesti. Ääni käyttää selaimen puhesynteesiä ja mikrofonitunnistus selaimen puheentunnistusta, jos ne ovat käytettävissä.
+## Näin pääset alkuun
+
+### Android-puhelimella (suositeltu)
+
+1. Lataa uusin **APK** [Releases-sivulta](https://github.com/user716253/liettuan-harjoittelu/releases/latest)
+2. Avaa tiedosto ja asenna sovellus (Android kysyy ensimmäisellä kerralla lupaa asentaa)
+3. Avaa **Labas!** ja aloita ensimmäinen oppitunti
+
+Sovellus ilmoittaa itse, kun uusi versio on saatavilla, ja päivittyy yhdellä napautuksella. Eteneminen säilyy päivityksissä.
+
+### Selaimessa
+
+Avaa [user716253.github.io/liettuan-harjoittelu](https://user716253.github.io/liettuan-harjoittelu/) millä tahansa laitteella. Eteneminen tallentuu selaimeen.
+
+## Eteneminen ja yksityisyys
+
+- Eteneminen tallentuu vain omaan laitteeseesi — ei palvelinta, ei tiliä, ei analytiikkaa
+- Voit siirtää etenemisen toiselle laitteelle siirtokoodilla tai tiedostolla sovelluksen asetuksista
+- Puhumistehtävissä käytetään puhelimen omaa puheentunnistusta; mikrofoni kysytään vain tarvittaessa
+
+## Usein kysyttyä
+
+**Onko sovellus ilmainen?**
+Kyllä, kokonaan. Ei mainoksia eikä maksullisia ominaisuuksia.
+
+**Tarvitsenko aiempaa osaamista?**
+Et. Sovellus alkaa tervehdyksistä ja etenee rauhassa. Tasotesti auttaa, jos osaat jo jotain.
+
+**Voinko harjoitella ilman ääntä?**
+Kyllä. Kuuntelu- ja puhumistehtävät voi ohittaa ilman rangaistusta.
+
+**Mitä jos vaihdan puhelinta?**
+Siirrä eteneminen siirtokoodilla asetuksista uuteen laitteeseen.
+
+---
+
+<div align="center">
+
+**Labas!** tarkoittaa liettuaksi *hei*. Ensimmäinen sanasi on jo opittu. 🦩
+
+*Ačiū! — Kiitos, kun kokeilet.*
+
+</div>
