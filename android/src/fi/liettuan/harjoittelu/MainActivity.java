@@ -149,6 +149,21 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setReminder(boolean enabled, int hour, int minute) {
+            getSharedPreferences(ReminderReceiver.PREFS, MODE_PRIVATE).edit()
+                    .putBoolean("enabled", enabled)
+                    .putInt("hour", Math.max(0, Math.min(23, hour)))
+                    .putInt("minute", Math.max(0, Math.min(59, minute)))
+                    .apply();
+            if (enabled && Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                            != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 2);
+            }
+            ReminderReceiver.schedule(MainActivity.this);
+        }
+
+        @JavascriptInterface
         public void cancelSpeak() {
             runOnUiThread(() -> { if (tts != null) tts.stop(); });
         }
@@ -261,6 +276,10 @@ public class MainActivity extends Activity {
     // --- Sovelluksen sisäinen päivitystarkistus (GitHub Releases) ---
 
     private void checkForUpdates() {
+        SharedPreferences updatePrefs = getSharedPreferences("updates", MODE_PRIVATE);
+        long lastCheck = updatePrefs.getLong("lastCheck", 0);
+        if (System.currentTimeMillis() - lastCheck < 24L * 60 * 60 * 1000) return;
+        updatePrefs.edit().putLong("lastCheck", System.currentTimeMillis()).apply();
         new Thread(() -> {
             try {
                 HttpURLConnection conn = (HttpURLConnection) new URL(
