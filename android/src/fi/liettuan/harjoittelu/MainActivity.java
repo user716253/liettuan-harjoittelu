@@ -119,8 +119,28 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient());
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
         setContentView(webView);
-        webView.loadUrl("file:///android_asset/index.html");
+        webView.loadUrl("file:///android_asset/index.html" + deepLinkHash(getIntent()));
         webView.postDelayed(() -> checkForUpdates(false), 4000);
+    }
+
+    private String deepLinkHash(Intent intent) {
+        try {
+            if (intent != null && intent.getData() != null) {
+                String host = intent.getData().getHost();
+                if (host != null && host.matches("[a-z-]+")) return "#" + host;
+            }
+        } catch (Exception ignored) { }
+        return "";
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String hash = deepLinkHash(intent);
+        if (webView != null && !hash.isEmpty()) {
+            webView.loadUrl("file:///android_asset/index.html" + hash);
+        }
     }
 
     private void js(String code) {
