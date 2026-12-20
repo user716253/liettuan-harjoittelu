@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Labas!</string>
+    <string name="shortcut_kertaus">Kertaus</string>
+    <string name="shortcut_kertaus_long">Avaa kertaus</string>
+    <string name="shortcut_sanakirja">Sanakirja</string>
+    <string name="shortcut_sanakirja_long">Avaa sanakirja</string>
+    <string name="shortcut_kuvasanasto">Kuvasanasto</string>
+    <string name="shortcut_kuvasanasto_long">Avaa kuvasanasto</string>
 </resources>
