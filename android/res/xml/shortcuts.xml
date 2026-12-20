@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="kertaus" android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_kertaus"
+        android:shortcutLongLabel="@string/shortcut_kertaus_long">
+        <intent android:action="android.intent.action.VIEW"
+            android:data="labas://kertaus"
+            android:targetPackage="fi.liettuan.harjoittelu"
+            android:targetClass="fi.liettuan.harjoittelu.MainActivity" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+    <shortcut android:shortcutId="sanakirja" android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_sanakirja"
+        android:shortcutLongLabel="@string/shortcut_sanakirja_long">
+        <intent android:action="android.intent.action.VIEW"
+            android:data="labas://sanakirja"
+            android:targetPackage="fi.liettuan.harjoittelu"
+            android:targetClass="fi.liettuan.harjoittelu.MainActivity" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+    <shortcut android:shortcutId="kuvasanasto" android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_kuvasanasto"
+        android:shortcutLongLabel="@string/shortcut_kuvasanasto_long">
+        <intent android:action="android.intent.action.VIEW"
+            android:data="labas://kuvasanasto"
+            android:targetPackage="fi.liettuan.harjoittelu"
+            android:targetClass="fi.liettuan.harjoittelu.MainActivity" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+</shortcuts>
